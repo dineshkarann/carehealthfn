@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/mock_data_service.dart';
+import '../../utils/avatar_utils.dart';
 import '../../utils/theme.dart';
 import '../appointments/booking_screen.dart';
 
@@ -24,7 +25,7 @@ class DoctorProfileScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.background,
       body: CustomScrollView(
         slivers: [
           // Elegant Header with Back Button and Hero image
@@ -41,17 +42,18 @@ class DoctorProfileScreen extends StatelessWidget {
               background: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Hero(
-                    tag: 'doctor_avatar_${doctor.id}',
-                    child: Image.network(
-                      doctor.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: AppTheme.primaryLight,
-                          child: const Icon(Icons.person, color: AppTheme.primary, size: 80),
-                        );
-                      },
+                  Container(
+                    color: AppTheme.primary,
+                    alignment: Alignment.center,
+                    child: Hero(
+                      tag: 'doctor_avatar_${doctor.id}',
+                      child: AvatarUtils.buildInitialsAvatar(
+                        name: doctor.name,
+                        radius: 54,
+                        bgColor: Colors.white24,
+                        textColor: Colors.white,
+                        fontSize: 36,
+                      ),
                     ),
                   ),
                   const DecoratedBox(
@@ -60,7 +62,7 @@ class DoctorProfileScreen extends StatelessWidget {
                         colors: [
                           Colors.black45,
                           Colors.transparent,
-                          Colors.black26,
+                          Colors.black38,
                         ],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
@@ -97,7 +99,7 @@ class DoctorProfileScreen extends StatelessWidget {
                             Text(
                               doctor.specialization,
                               style: const TextStyle(
-                                color: AppTheme.primary,
+                                color: AppTheme.secondary,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -110,7 +112,6 @@ class DoctorProfileScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: const Color(0xFFFFFAEB),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFFEF3C7), width: 1.5),
                         ),
                         child: Row(
                           children: [
@@ -131,7 +132,7 @@ class DoctorProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   
-                  // Hospital and Availability Brief Cards
+                  // Hospital and Experience Info
                   Row(
                     children: [
                       Expanded(
@@ -161,9 +162,15 @@ class DoctorProfileScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppTheme.background,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppTheme.border),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.02),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -190,7 +197,7 @@ class DoctorProfileScreen extends StatelessWidget {
                           ],
                         ),
                         Text(
-                          '\$${doctor.consultationFee.toStringAsFixed(2)}',
+                          '₹${doctor.consultationFee.toStringAsFixed(0)}',
                           style: const TextStyle(
                             color: AppTheme.primary,
                             fontSize: 22,
@@ -241,7 +248,13 @@ class DoctorProfileScreen extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: AppTheme.border, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.03),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
                           child: Center(
                             child: Text(
@@ -270,14 +283,11 @@ class DoctorProfileScreen extends StatelessWidget {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 10,
               offset: const Offset(0, -4),
             ),
           ],
-          border: const Border(
-            top: BorderSide(color: AppTheme.border, width: 1),
-          ),
         ),
         child: SizedBox(
           width: double.infinity,
@@ -308,9 +318,15 @@ class DoctorProfileScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.background,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.border),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -318,7 +334,7 @@ class DoctorProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: iconColor, size: 20),
           ),

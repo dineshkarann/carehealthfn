@@ -6,6 +6,7 @@ import '../../widgets/health_metric_card.dart';
 import '../../widgets/custom_card.dart';
 import '../doctor/patient_health_details_screen.dart';
 import 'doctor_list_screen.dart';
+import '../../utils/avatar_utils.dart';
 
 class PatientHomeScreen extends StatelessWidget {
   final Function(int)? onTabSelect;
@@ -18,15 +19,15 @@ class PatientHomeScreen extends StatelessWidget {
     final authService = AuthService();
     final patientId = authService.currentUserId ?? 'pat_1';
     final patient = MockDataService().getPatientById(patientId) ?? MockDataService().getPatients().first;
-    
+
     // Get upcoming appointments
     final appointments = MockDataService()
         .getAppointmentsForPatient(patient.id)
-        .where((appt) => appt.status == 'Upcoming' || appt.status == 'Requested')
+        .where((appt) => appt.status == 'pending' || appt.status == 'accepted')
         .toList();
 
     final double screenWidth = MediaQuery.of(context).size.width;
-    final double childAspectRatio = screenWidth < 380 ? 0.95 : 1.10;
+    final double childAspectRatio = screenWidth < 380 ? 0.90 : 1.05;
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -44,7 +45,7 @@ class PatientHomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Good Morning 👋',
+                        'Good Morning',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppTheme.textLight,
                           fontWeight: FontWeight.w500,
@@ -59,108 +60,162 @@ class PatientHomeScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE2F8F0),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFC2F1E0), width: 1.5),
+                ],
+              ),
+              const SizedBox(height: 32),
+
+              // Daily Insights Card
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
                     ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Daily Insights',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildInsightRow(
+                      icon: Icons.favorite_rounded,
+                      iconColor: AppTheme.heartRate,
+                      text: 'Heart Rate Normal',
+                    ),
+                    const SizedBox(height: 12),
+                    _buildInsightRow(
+                      icon: Icons.bedtime_rounded,
+                      iconColor: AppTheme.sleep,
+                      text: 'Sleep Quality Good',
+                    ),
+                    const SizedBox(height: 12),
+                    _buildInsightRow(
+                      icon: Icons.directions_run_rounded,
+                      iconColor: AppTheme.steps,
+                      text: 'Goal Progress 84%',
+                    ),
+                    const SizedBox(height: 16),
+                    const Divider(),
+                    const SizedBox(height: 12),
+                    Row(
                       children: [
-                        Icon(
-                          Icons.watch_rounded,
-                          color: AppTheme.secondary,
-                          size: 16,
-                        ),
-                        SizedBox(width: 6),
+                        const Icon(Icons.access_time_rounded, size: 14, color: AppTheme.textLight),
+                        const SizedBox(width: 6),
                         Text(
-                          'Syncing',
-                          style: TextStyle(
-                            color: AppTheme.secondary,
+                          'Updated 2 mins ago',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: AppTheme.textLight,
                             fontSize: 12,
-                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(width: 4),
-                        _PulseDot(),
                       ],
                     ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              // Quick Actions Section
+              Text(
+                'Quick Actions',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
+                ),
+              ),
+              const SizedBox(height: 12),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 2.2,
+                children: [
+                  _buildQuickActionCard(
+                    context,
+                    title: 'Find Doctor',
+                    icon: Icons.search_rounded,
+                    color: AppTheme.primary,
+                    onTap: () {
+                      if (onTabSelect != null) {
+                        onTabSelect!(1);
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Scaffold(
+                              appBar: AppBar(title: const Text("Find Doctor")),
+                              body: const DoctorListScreen(),
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                  _buildQuickActionCard(
+                    context,
+                    title: 'Book Appointment',
+                    icon: Icons.calendar_month_rounded,
+                    color: AppTheme.secondary,
+                    onTap: () {
+                      if (onTabSelect != null) {
+                        onTabSelect!(1);
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Scaffold(
+                              appBar: AppBar(title: const Text("Book Appointment")),
+                              body: const DoctorListScreen(),
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                  _buildQuickActionCard(
+                    context,
+                    title: 'Video Consultation',
+                    icon: Icons.videocam_rounded,
+                    color: AppTheme.sleep,
+                    onTap: () {
+                      if (onTabSelect != null) {
+                        onTabSelect!(2);
+                      }
+                    },
+                  ),
+                  _buildQuickActionCard(
+                    context,
+                    title: 'Medical History',
+                    icon: Icons.history_rounded,
+                    color: AppTheme.steps,
+                    onTap: () {
+                      if (onTabSelect != null) {
+                        onTabSelect!(3);
+                      }
+                    },
                   ),
                 ],
               ),
-              const SizedBox(height: 28),
-
-              // Emergency Smartwatch Alert / Banner
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppTheme.primary,
-                      AppTheme.primary.withOpacity(0.85),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.primary.withOpacity(0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: Colors.white24,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.shield_outlined,
-                        color: Colors.white,
-                        size: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Active Vitals Guard',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Your smartwatch is continuously analyzing cardiac patterns and oxygen levels.',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 11,
-                              height: 1.3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 32),
 
               // Smartwatch Vitals Grid
               Text(
-                'Smartwatch Health Vitals',
+                "Today's Vitals",
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -240,7 +295,7 @@ class PatientHomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 32),
 
               // Upcoming Appointment Info
               Row(
@@ -266,6 +321,7 @@ class PatientHomeScreen extends StatelessWidget {
               const SizedBox(height: 12),
               if (appointments.isEmpty)
                 CustomCard(
+                  borderRadius: BorderRadius.circular(20),
                   child: Column(
                     children: [
                       const Icon(
@@ -275,7 +331,7 @@ class PatientHomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       const Text(
-                        'No Upcoming Consultations',
+                        'No upcoming appointments',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -284,7 +340,7 @@ class PatientHomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Keep up with your health screenings and schedule a virtual or clinical visit.',
+                        'Book a consultation with a specialist.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
@@ -292,20 +348,29 @@ class PatientHomeScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      ElevatedButton.icon(
+                      ElevatedButton(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => Scaffold(
-                                appBar: AppBar(title: const Text("Search Doctors")),
-                                body: const DoctorListScreen(),
+                          if (onTabSelect != null) {
+                            onTabSelect!(1);
+                          } else {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => Scaffold(
+                                  appBar: AppBar(title: const Text("Search Doctors")),
+                                  body: const DoctorListScreen(),
+                                ),
                               ),
-                            ),
-                          );
+                            );
+                          }
                         },
-                        icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Book Doctor Appointment'),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text('Find Doctors'),
                       ),
                     ],
                   ),
@@ -314,6 +379,7 @@ class PatientHomeScreen extends StatelessWidget {
                 ...appointments.take(1).map((appt) {
                   final formattedDate = "${appt.date.day}/${appt.date.month}/${appt.date.year}";
                   return CustomCard(
+                    borderRadius: BorderRadius.circular(20),
                     onTap: () {
                       if (appt.mode == 'Online') {
                         final roomId = "${appt.doctorId}_${appt.patientId}_${appt.id}";
@@ -324,23 +390,12 @@ class PatientHomeScreen extends StatelessWidget {
                         });
                       }
                     },
-                    borderSide: const BorderSide(color: AppTheme.primaryLight, width: 2),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: const BoxDecoration(
-                                color: AppTheme.primaryLight,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.calendar_month_rounded,
-                                color: AppTheme.primary,
-                              ),
-                            ),
+                            AvatarUtils.buildInitialsAvatar(name: appt.doctorName, radius: 24),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(
@@ -365,81 +420,76 @@ class PatientHomeScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: appt.mode == 'Online' ? const Color(0xFFE0F2FE) : const Color(0xFFFEF3C7),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                appt.mode,
-                                style: TextStyle(
-                                  color: appt.mode == 'Online' ? const Color(0xFF0369A1) : const Color(0xFFB45309),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
+                            _buildModeBadge(appt.mode),
+                            const SizedBox(width: 8),
+                            _buildStatusBadge(appt.status),
                           ],
                         ),
                         const SizedBox(height: 16),
                         const Divider(),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.date_range_outlined, size: 16, color: AppTheme.textLight),
-                                const SizedBox(width: 6),
-                                Text(
-                                  formattedDate,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: AppTheme.textDark,
-                                    fontWeight: FontWeight.w600,
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.primaryLight,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(Icons.calendar_today_rounded, size: 14, color: AppTheme.primary),
                                   ),
-                                ),
-                              ],
-                            ),
-                            Row(
-                              children: [
-                                const Icon(Icons.access_time, size: 16, color: AppTheme.textLight),
-                                const SizedBox(width: 6),
-                                Text(
-                                  appt.timeSlot,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: AppTheme.textDark,
-                                    fontWeight: FontWeight.w600,
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    formattedDate,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: AppTheme.textDark,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: appt.status == 'Upcoming' ? const Color(0xFFE2F8F0) : const Color(0xFFEFF6FF),
-                                borderRadius: BorderRadius.circular(8),
+                                ],
                               ),
-                              child: Text(
-                                appt.status,
-                                style: TextStyle(
-                                  color: appt.status == 'Upcoming' ? AppTheme.secondary : AppTheme.primary,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            ),
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.primaryLight,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(Icons.access_time_rounded, size: 14, color: AppTheme.primary),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    appt.timeSlot,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: AppTheme.textDark,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
-                        if (appt.mode == 'Online' && appt.status == 'Upcoming') ...[
+                        if (appt.mode == 'Online' && appt.status == 'accepted') ...[
                           const SizedBox(height: 16),
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.secondary,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
                               ),
                               onPressed: () {
                                 final roomId = "${appt.doctorId}_${appt.patientId}_${appt.id}";
@@ -450,7 +500,7 @@ class PatientHomeScreen extends StatelessWidget {
                                 });
                               },
                               icon: const Icon(Icons.video_call_rounded, color: Colors.white),
-                              label: const Text('Start Video Call'),
+                              label: const Text('Start Video Call', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                             ),
                           ),
                         ]
@@ -464,43 +514,169 @@ class PatientHomeScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-class _PulseDot extends StatefulWidget {
-  const _PulseDot();
-
-  @override
-  State<_PulseDot> createState() => _PulseDotState();
-}
-
-class _PulseDotState extends State<_PulseDot> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 1),
-    )..repeat(reverse: true);
+  Widget _buildInsightRow({
+    required IconData icon,
+    required Color iconColor,
+    required String text,
+  }) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: iconColor.withValues(alpha: 0.08),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: iconColor, size: 16),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          text,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textDark,
+          ),
+        ),
+      ],
+    );
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  Widget _buildQuickActionCard(
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.08),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      icon,
+                      color: color,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textDark,
+                        height: 1.2,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: Tween<double>(begin: 0.3, end: 1.0).animate(_controller),
-      child: Container(
-        height: 8,
-        width: 8,
-        decoration: const BoxDecoration(
-          color: AppTheme.secondary,
-          shape: BoxShape.circle,
+  Widget _buildModeBadge(String mode) {
+    final isOnline = mode == 'Online';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: isOnline ? const Color(0xFFCCFBF1) : const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        mode,
+        style: TextStyle(
+          color: isOnline ? AppTheme.secondary : AppTheme.textLight,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          fontFamily: 'Poppins',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(String status) {
+    Color bgColor;
+    Color textColor;
+    String displayStatus;
+
+    switch (status.toLowerCase()) {
+      case 'pending':
+        bgColor = const Color(0xFFFEF3C7);
+        textColor = const Color(0xFFD97706);
+        displayStatus = 'Pending';
+        break;
+      case 'accepted':
+        bgColor = const Color(0xFFCCFBF1);
+        textColor = AppTheme.secondary;
+        displayStatus = 'Confirmed';
+        break;
+      case 'rejected':
+        bgColor = const Color(0xFFFEE2E2);
+        textColor = Colors.red;
+        displayStatus = 'Rejected';
+        break;
+      case 'completed':
+        bgColor = const Color(0xFFDBEAFE);
+        textColor = const Color(0xFF3B82F6);
+        displayStatus = 'Completed';
+        break;
+      case 'cancelled':
+        bgColor = const Color(0xFFF1F5F9);
+        textColor = AppTheme.textLight;
+        displayStatus = 'Cancelled';
+        break;
+      default:
+        bgColor = const Color(0xFFF1F5F9);
+        textColor = AppTheme.textDark;
+        displayStatus = status;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        displayStatus,
+        style: TextStyle(
+          color: textColor,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          fontFamily: 'Poppins',
         ),
       ),
     );

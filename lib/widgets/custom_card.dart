@@ -29,7 +29,7 @@ class CustomCard extends StatelessWidget {
       decoration: BoxDecoration(
         boxShadow: [
           BoxShadow(
-            color: theme.shadowColor.withOpacity(elevation ?? 0.05),
+            color: theme.shadowColor.withValues(alpha: elevation ?? 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),

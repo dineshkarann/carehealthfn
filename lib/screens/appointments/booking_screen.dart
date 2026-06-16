@@ -5,6 +5,7 @@ import '../../services/auth_service.dart';
 import '../../services/mock_data_service.dart';
 import '../../utils/theme.dart';
 import '../../widgets/custom_card.dart';
+import '../../utils/avatar_utils.dart';
 
 class AppointmentBookingScreen extends StatefulWidget {
   final String doctorId;
@@ -58,10 +59,11 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
 
     final authService = AuthService();
     final patientId = authService.currentUserId ?? 'pat_1';
-    final patientName = authService.currentUserName ?? 'Alex Rivera';
+    final patientName = authService.currentUserName ?? 'Arjun Kumar';
 
+    final now = DateTime.now();
     final appointment = Appointment(
-      id: 'appt_${DateTime.now().millisecondsSinceEpoch}',
+      id: 'appt_${now.millisecondsSinceEpoch}',
       patientId: patientId,
       patientName: patientName,
       doctorId: _doctor.id,
@@ -70,7 +72,9 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
       date: _selectedDate,
       timeSlot: _selectedSlot!,
       mode: _selectedMode,
-      status: 'Upcoming', // Automatically set to upcoming for patients
+      status: 'pending',
+      createdAt: now,
+      updatedAt: now,
     );
 
     // Save appointment
@@ -124,9 +128,7 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
-                      // Pop dialog
                       Navigator.pop(context);
-                      // Pop booking page
                       Navigator.pop(context);
                     },
                     child: const Text('Back to Dashboard'),
@@ -164,11 +166,7 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
               CustomCard(
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundImage: NetworkImage(_doctor.imageUrl),
-                      backgroundColor: AppTheme.primaryLight,
-                    ),
+                    AvatarUtils.buildInitialsAvatar(name: _doctor.name, radius: 28),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
@@ -212,6 +210,7 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
                 'Select Date',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
                 ),
               ),
               const SizedBox(height: 12),
@@ -243,10 +242,15 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
                           decoration: BoxDecoration(
                             color: isSelected ? AppTheme.primary : Colors.white,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isSelected ? AppTheme.primary : AppTheme.border,
-                              width: 1.5,
-                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: isSelected 
+                                    ? AppTheme.primary.withValues(alpha: 0.25)
+                                    : Colors.black.withValues(alpha: 0.03),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -283,6 +287,7 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
                 'Select Time Slot',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
                 ),
               ),
               const SizedBox(height: 12),
@@ -309,18 +314,23 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: isSelected ? AppTheme.primaryLight : Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isSelected ? AppTheme.primary : AppTheme.border,
-                          width: 1.5,
-                        ),
+                        color: isSelected ? AppTheme.primary : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: isSelected
+                                ? AppTheme.primary.withValues(alpha: 0.25)
+                                : Colors.black.withValues(alpha: 0.02),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
                       child: Center(
                         child: Text(
                           slot,
                           style: TextStyle(
-                            color: isSelected ? AppTheme.primary : AppTheme.textDark,
+                            color: isSelected ? Colors.white : AppTheme.textDark,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -337,6 +347,7 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
                 'Consultation Mode',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
                 ),
               ),
               const SizedBox(height: 12),
@@ -370,6 +381,7 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
                 'Booking Summary',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
                 ),
               ),
               const SizedBox(height: 12),
@@ -398,7 +410,7 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
                           ),
                         ),
                         Text(
-                          '\$${_doctor.consultationFee.toStringAsFixed(2)}',
+                          '₹${_doctor.consultationFee.toStringAsFixed(0)}',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -441,25 +453,30 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primaryLight : Colors.white,
+          color: isSelected ? AppTheme.primary : Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? AppTheme.primary : AppTheme.border,
-            width: 1.5,
-          ),
+          boxShadow: [
+            BoxShadow(
+              color: isSelected
+                  ? AppTheme.primary.withValues(alpha: 0.25)
+                  : Colors.black.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Column(
           children: [
             Icon(
               icon,
-              color: isSelected ? AppTheme.primary : AppTheme.textLight,
+              color: isSelected ? Colors.white : AppTheme.textLight,
               size: 28,
             ),
             const SizedBox(height: 8),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? AppTheme.primary : AppTheme.textDark,
+                color: isSelected ? Colors.white : AppTheme.textDark,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
@@ -467,8 +484,8 @@ class _AppointmentBookingScreenState extends State<AppointmentBookingScreen> {
             const SizedBox(height: 2),
             Text(
               description,
-              style: const TextStyle(
-                color: AppTheme.textLight,
+              style: TextStyle(
+                color: isSelected ? Colors.white.withValues(alpha: 0.8) : AppTheme.textLight,
                 fontSize: 10,
               ),
             ),

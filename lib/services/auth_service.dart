@@ -48,15 +48,15 @@ class AuthService extends ChangeNotifier {
     // Role selection is NOT shown during login. Role is determined by email.
     if (_currentUserEmail == 'doctor@patientcare.com' || _currentUserEmail!.endsWith('@doctor.com')) {
       _currentUserRole = 'doctor';
-      _currentUserName = 'Dr. Sarah Connor';
+      _currentUserName = 'Dr. Ramkumar';
       _currentUserId = 'doc_1';
     } else {
       // If it's a specific mock patient email, set specific ID/Name
       if (_currentUserEmail == 'alex@patientcare.com') {
-        _currentUserName = 'Alex Rivera';
+        _currentUserName = 'Arjun Kumar';
         _currentUserId = 'pat_1';
       } else {
-        _currentUserName = 'John Doe';
+        _currentUserName = 'Hariharan';
         _currentUserId = 'pat_temp';
       }
     }

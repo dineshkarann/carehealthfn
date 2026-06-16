@@ -119,9 +119,10 @@ class _SignupScreenState extends State<SignupScreen> {
     final accentColor = _selectedRole == 'doctor' ? AppTheme.secondary : AppTheme.primary;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () => Navigator.pop(context),
@@ -141,7 +142,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: accentColor.withOpacity(0.1),
+                      color: accentColor.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -176,7 +177,13 @@ class _SignupScreenState extends State<SignupScreen> {
                   decoration: BoxDecoration(
                     color: AppTheme.background,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.border),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.02),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Row(
                     children: [
@@ -432,7 +439,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Consultation Fee (\$)',
+                              'Consultation Fee (₹)',
                               style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 6),
@@ -450,8 +457,8 @@ class _SignupScreenState extends State<SignupScreen> {
                                 return null;
                               },
                               decoration: const InputDecoration(
-                                hintText: '150.0',
-                                prefixIcon: Icon(Icons.attach_money_rounded, color: AppTheme.textLight),
+                                hintText: '500',
+                                prefixIcon: Icon(Icons.currency_rupee_rounded, color: AppTheme.textLight),
                               ),
                             ),
                           ],

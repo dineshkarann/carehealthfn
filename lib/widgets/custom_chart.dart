@@ -112,7 +112,7 @@ class _ChartPainter extends CustomPainter {
       textPainter.paint(canvas, Offset(8, y - textPainter.height / 2));
     }
 
-    final double stepWidth = chartWidth / (data.length - 1);
+    final double stepWidth = data.length > 1 ? chartWidth / (data.length - 1) : chartWidth;
     final points = <Offset>[];
 
     for (int i = 0; i < data.length; i++) {
@@ -146,7 +146,7 @@ class _ChartPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           Offset(paddingLeft, 8.0),
           Offset(paddingLeft, 8.0 + chartHeight),
-          [themeColor.withOpacity(0.3), themeColor.withOpacity(0.0)],
+          [themeColor.withValues(alpha: 0.3), themeColor.withValues(alpha: 0.0)],
         )
         ..style = PaintingStyle.fill;
 
@@ -198,7 +198,7 @@ class _ChartPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           Offset(0, 8.0),
           Offset(0, 8.0 + chartHeight),
-          [themeColor, themeColor.withOpacity(0.5)],
+          [themeColor, themeColor.withValues(alpha: 0.5)],
         )
         ..style = PaintingStyle.fill;
 
@@ -223,7 +223,7 @@ class _ChartPainter extends CustomPainter {
 
     // Paint X Axis Labels
     if (labels != null && labels!.isNotEmpty) {
-      final double labelStep = chartWidth / (labels!.length - 1);
+      final double labelStep = labels!.length > 1 ? chartWidth / (labels!.length - 1) : chartWidth;
       for (int i = 0; i < labels!.length; i++) {
         final labelX = paddingLeft + (labelStep * i);
         

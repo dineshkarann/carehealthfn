@@ -27,13 +27,15 @@ class VideoCallScreen extends StatelessWidget {
       }
     }
 
-    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.primary,
       appBar: AppBar(
-        title: const Text('Consultation'),
+        title: const Text('Secure Consultation'),
+        backgroundColor: AppTheme.primary,
+        foregroundColor: Colors.white,
         elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -42,39 +44,39 @@ class VideoCallScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 20),
-              // Stunning visual header or icon simulating virtual care
               Container(
-                width: 100,
-                height: 100,
+                width: 90,
+                height: 90,
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryLight,
+                  color: AppTheme.secondary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppTheme.primary.withOpacity(0.2),
-                    width: 4,
-                  ),
                 ),
                 child: const Icon(
-                  Icons.video_chat_rounded,
-                  color: AppTheme.primary,
-                  size: 48,
+                  Icons.videocam_rounded,
+                  color: AppTheme.secondary,
+                  size: 40,
                 ),
               ),
               const SizedBox(height: 28),
               
-              Text(
-                'Telehealth Session',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.textDark,
+              const Text(
+                'Secure Consultation',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  fontFamily: 'Poppins',
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'Connect securely with your provider via high-definition video.',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppTheme.textLight,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF94A3B8), // Slate 400
+                  height: 1.4,
+                  fontFamily: 'Poppins',
                 ),
               ),
               const SizedBox(height: 36),
@@ -84,14 +86,13 @@ class VideoCallScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.border),
+                  color: const Color(0xFF1E293B), // Slate 800
+                  borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.textDark.withOpacity(0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
                     ),
                   ],
                 ),
@@ -104,14 +105,14 @@ class VideoCallScreen extends StatelessWidget {
                       value: resolvedRoomId,
                       icon: Icons.vpn_key_outlined,
                     ),
-                    const Divider(height: 24),
+                    const Divider(height: 24, color: Color(0xFF334155)),
                     _buildDetailRow(
                       context,
                       label: 'Display Name',
                       value: resolvedUserName,
                       icon: Icons.person_outline_rounded,
                     ),
-                    const Divider(height: 24),
+                    const Divider(height: 24, color: Color(0xFF334155)),
                     _buildDetailRow(
                       context,
                       label: 'Status',
@@ -130,12 +131,12 @@ class VideoCallScreen extends StatelessWidget {
                 height: 54,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
+                    backgroundColor: AppTheme.secondary,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    elevation: 2,
-                    shadowColor: AppTheme.primary.withOpacity(0.3),
+                    elevation: 0,
                   ),
                   onPressed: () async {
                     if (resolvedRoomId.isEmpty || resolvedUserName.isEmpty) {
@@ -157,7 +158,6 @@ class VideoCallScreen extends StatelessWidget {
                       ),
                     );
 
-                    // Useful for debugging WebRTC/join issues
                     debugPrint('[VideoCallScreen] joining roomId=$resolvedRoomId userName=$resolvedUserName');
 
                     try {
@@ -166,7 +166,6 @@ class VideoCallScreen extends StatelessWidget {
                         userName: resolvedUserName,
                       );
 
-                      // join() should throw on failure in most cases; reaching here means no exception.
                       messenger.showSnackBar(
                         const SnackBar(
                           content: Text('Join requested. If camera/audio permissions are allowed, the call should start.'),
@@ -190,23 +189,25 @@ class VideoCallScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
                       color: Colors.white,
+                      fontFamily: 'Poppins',
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               
               // Device check guidelines
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.lock_outline, size: 14, color: AppTheme.textLight),
-                  const SizedBox(width: 6),
+                  Icon(Icons.lock_outline, size: 14, color: Color(0xFF94A3B8)),
+                  SizedBox(width: 6),
                   Text(
                     'End-to-end encrypted consultation',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppTheme.textLight,
+                    style: TextStyle(
+                      color: Color(0xFF94A3B8),
                       fontSize: 11,
+                      fontFamily: 'Poppins',
                     ),
                   ),
                 ],
@@ -225,16 +226,15 @@ class VideoCallScreen extends StatelessWidget {
     required IconData icon,
     Color? valueColor,
   }) {
-    final theme = Theme.of(context);
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: AppTheme.background,
-            borderRadius: BorderRadius.circular(8),
+            color: const Color(0xFF1E293B), // Slate 800
+            borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: AppTheme.primary, size: 20),
+          child: Icon(icon, color: AppTheme.secondary, size: 20),
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -243,18 +243,21 @@ class VideoCallScreen extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppTheme.textLight,
+                style: const TextStyle(
+                  color: Color(0xFF94A3B8), // Slate 400
                   fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                  fontFamily: 'Poppins',
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 value.isEmpty ? 'Not specified' : value,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: valueColor ?? AppTheme.textDark,
+                style: TextStyle(
+                  color: valueColor ?? Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
+                  fontFamily: 'Poppins',
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

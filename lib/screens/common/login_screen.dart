@@ -70,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final theme = Theme.of(context);
     
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -83,11 +83,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryLight,
+                    color: Colors.white,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primary.withOpacity(0.1),
+                        color: AppTheme.primary.withValues(alpha: 0.04),
                         blurRadius: 20,
                         offset: const Offset(0, 8),
                       ),
@@ -112,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Smartwatch Health Monitoring System',
+                'Smart Health Monitoring with Virtual Care',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppTheme.textLight,
@@ -240,91 +240,132 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 40),
               // Test Accounts Tooltip Card
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppTheme.background,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.border, width: 1),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.info_outline_rounded, color: AppTheme.primary, size: 18),
+                        Icon(Icons.info_outline_rounded, color: AppTheme.secondary, size: 18),
                         SizedBox(width: 8),
                         Text(
-                          'Mock Login Portals (No Role Selector Required)',
+                          'Demo Accounts',
                           style: TextStyle(
                             color: AppTheme.textDark,
                             fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                            fontSize: 13,
+                            fontFamily: 'Poppins',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                _emailController.text = 'patient@patientcare.com';
+                              });
+                            },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.04),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: const Column(
+                                children: [
+                                  Icon(Icons.person_outline, size: 20, color: AppTheme.primary),
+                                  SizedBox(height: 6),
+                                  Text(
+                                    'Patient Account',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: AppTheme.primary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'Poppins',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                _emailController.text = 'doctor@patientcare.com';
+                              });
+                            },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.04),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: const Column(
+                                children: [
+                                  Icon(Icons.medical_services_outlined, size: 20, color: AppTheme.secondary),
+                                  SizedBox(height: 6),
+                                  Text(
+                                    'Doctor Account',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: AppTheme.secondary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'Poppins',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    InkWell(
-                      onTap: () {
-                        setState(() {
-                          _emailController.text = 'patient@patientcare.com';
-                        });
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
-                            Icon(Icons.person_outline, size: 16, color: AppTheme.textLight),
-                            SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                'Patient: patient@patientcare.com',
-                                style: TextStyle(
-                                  color: AppTheme.primary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ),
-                          ],
+                    const Center(
+                      child: Text(
+                        'Click to autofill credentials',
+                        style: TextStyle(
+                          color: AppTheme.textLight,
+                          fontSize: 10,
+                          fontStyle: FontStyle.italic,
+                          fontFamily: 'Poppins',
                         ),
-                      ),
-                    ),
-                    InkWell(
-                      onTap: () {
-                        setState(() {
-                          _emailController.text = 'doctor@patientcare.com';
-                        });
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
-                            Icon(Icons.medical_services_outlined, size: 16, color: AppTheme.textLight),
-                            SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                'Doctor: doctor@patientcare.com',
-                                style: TextStyle(
-                                  color: AppTheme.secondary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Hint: Any email ending in @doctor.com signs in as Doctor.',
-                      style: TextStyle(
-                        color: AppTheme.textLight,
-                        fontSize: 10,
-                        fontStyle: FontStyle.italic,
                       ),
                     ),
                   ],

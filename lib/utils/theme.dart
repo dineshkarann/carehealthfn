@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   AppTheme._();
 
   // Colors
-  static const Color primary = Color(0xFF0F52BA); // Sapphire Blue
-  static const Color primaryLight = Color(0xFFEBF2FC);
-  static const Color secondary = Color(0xFF00A896); // Persian Teal
-  static const Color secondaryLight = Color(0xFFE0F6F4);
-  static const Color background = Color(0xFFF8FAFC); // Slate Soft White
+  static const Color primary = Color(0xFF0F172A); // Slate 900
+  static const Color primaryLight = Color(0xFFF1F5F9); // Slate 100
+  static const Color secondary = Color(0xFF14B8A6); // Teal 500
+  static const Color secondaryLight = Color(0xFFCCFBF1); // Teal 100
+  static const Color background = Color(0xFFF8FAFC); // Slate 50
   static const Color surface = Colors.white;
-  static const Color textDark = Color(0xFF1E293B); // Slate 800
+  static const Color textDark = Color(0xFF0F172A); // Slate 900
   static const Color textLight = Color(0xFF64748B); // Slate 500
   static const Color border = Color(0xFFE2E8F0); // Slate 200
-  static const Color heartRate = Color(0xFFFF4D4D); // Soft Coral Red
-  static const Color spO2 = Color(0xFF3B82F6); // Blue
-  static const Color steps = Color(0xFFF59E0B); // Amber
-  static const Color sleep = Color(0xFF8B5CF6); // Purple
+  static const Color heartRate = Color(0xFFF43F5E); // Rose 500
+  static const Color spO2 = Color(0xFF0EA5E9); // Sky 500
+  static const Color steps = Color(0xFFF59E0B); // Amber 500
+  static const Color sleep = Color(0xFF6366F1); // Indigo 500
 
   static ThemeData get lightTheme {
     return ThemeData(
@@ -39,19 +40,20 @@ class AppTheme {
         centerTitle: true,
         titleTextStyle: TextStyle(
           color: textDark,
-          fontSize: 20,
+          fontSize: 18,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.5,
+          fontFamily: 'Poppins',
         ),
         iconTheme: IconThemeData(color: textDark),
       ),
       cardTheme: CardThemeData(
         color: surface,
-        elevation: 2,
-        shadowColor: textDark.withOpacity(0.05),
+        elevation: 0,
+        shadowColor: textDark.withValues(alpha: 0.04),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: border, width: 1),
         ),
       ),
@@ -62,12 +64,13 @@ class AppTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
           textStyle: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.2,
+            fontFamily: 'Poppins',
           ),
         ),
       ),
@@ -77,12 +80,13 @@ class AppTheme {
           side: const BorderSide(color: primary, width: 1.5),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
           textStyle: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.2,
+            fontFamily: 'Poppins',
           ),
         ),
       ),
@@ -91,19 +95,19 @@ class AppTheme {
         fillColor: surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: border, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: border, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: primary, width: 1.5),
         ),
-        labelStyle: const TextStyle(color: textLight, fontSize: 14),
-        hintStyle: const TextStyle(color: textLight, fontSize: 14),
+        labelStyle: const TextStyle(color: textLight, fontSize: 14, fontFamily: 'Poppins'),
+        hintStyle: const TextStyle(color: textLight, fontSize: 14, fontFamily: 'Poppins'),
       ),
       dividerTheme: const DividerThemeData(
         color: border,
@@ -111,32 +115,35 @@ class AppTheme {
         space: 1,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 84, // Increased height for better icon, label, and bottom safe area spacing
+        height: 72,
         backgroundColor: Colors.white,
-        elevation: 8,
+        elevation: 0,
+        indicatorColor: primaryLight,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.bold,
               color: textDark,
+              fontFamily: 'Poppins',
             );
           }
           return const TextStyle(
-            fontSize: 12,
+            fontSize: 11,
             color: textLight,
+            fontFamily: 'Poppins',
           );
         }),
       ),
-      textTheme: const TextTheme(
-        displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: textDark, letterSpacing: -1),
-        headlineLarge: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: textDark, letterSpacing: -0.5),
-        headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: textDark),
-        titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: textDark),
-        titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: textDark),
-        bodyLarge: TextStyle(fontSize: 16, color: textDark, height: 1.4),
-        bodyMedium: TextStyle(fontSize: 14, color: textLight, height: 1.4),
-        labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textDark),
+      textTheme: GoogleFonts.poppinsTextTheme().copyWith(
+        displayLarge: GoogleFonts.poppins(fontSize: 32, fontWeight: FontWeight.bold, color: textDark, letterSpacing: -1),
+        headlineLarge: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.bold, color: textDark, letterSpacing: -0.5),
+        headlineMedium: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600, color: textDark),
+        titleLarge: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: textDark),
+        titleMedium: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: textDark),
+        bodyLarge: GoogleFonts.poppins(fontSize: 16, color: textDark, height: 1.4),
+        bodyMedium: GoogleFonts.poppins(fontSize: 14, color: textLight, height: 1.4),
+        labelLarge: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: textDark),
       ),
     );
   }

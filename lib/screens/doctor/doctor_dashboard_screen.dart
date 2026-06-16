@@ -3,6 +3,7 @@ import '../../services/auth_service.dart';
 import '../../services/mock_data_service.dart';
 import '../../utils/theme.dart';
 import '../../widgets/custom_card.dart';
+import '../../utils/avatar_utils.dart';
 import '../../models/appointment.dart';
 
 class DoctorDashboardScreen extends StatelessWidget {
@@ -34,14 +35,18 @@ class DoctorDashboardScreen extends StatelessWidget {
               return appt.date.day == today.day &&
                   appt.date.month == today.month &&
                   appt.date.year == today.year &&
-                  appt.status != 'Cancelled';
+                  appt.status == 'accepted';
             }).toList();
 
             final onlineConsultations = appointments.where((appt) {
-              return appt.mode == 'Online' && appt.status != 'Cancelled';
+              return appt.mode == 'Online' && appt.status == 'accepted';
             }).toList();
 
-            final requests = appointments.where((appt) => appt.status == 'Requested').toList();
+            final requests = appointments.where((appt) => appt.status == 'pending').toList();
+
+            final double screenWidth = MediaQuery.of(context).size.width;
+            final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+            final double childAspectRatio = isLandscape ? 1.45 : (screenWidth < 360 ? 0.82 : 0.95);
 
             return SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -64,7 +69,7 @@ class DoctorDashboardScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            authService.currentUserName ?? 'Dr. Sarah Connor',
+                            authService.currentUserName ?? 'Dr. Ramkumar',
                             style: theme.textTheme.headlineLarge?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
@@ -72,71 +77,77 @@ class DoctorDashboardScreen extends StatelessWidget {
                         ],
                       ),
                       Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
+                        padding: const EdgeInsets.all(10),
+                        decoration: const BoxDecoration(
                           color: AppTheme.secondaryLight,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.medical_services_rounded,
                           color: AppTheme.secondary,
-                          size: 26,
+                          size: 24,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 24),
 
-                  // Metrics Cards
+                  // Redesigned Analytics Metric Cards
+                  Text(
+                    'Clinical Overview',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   GridView.count(
                     crossAxisCount: 3,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
-                    childAspectRatio: 0.95,
+                    childAspectRatio: childAspectRatio,
                     children: [
-                      InkWell(
+                      _buildMetricCard(
+                        context,
+                        title: 'Total\nPatients',
+                        value: '$totalPatients',
+                        icon: Icons.people_outline_rounded,
+                        color: AppTheme.primary,
+                        bgColor: AppTheme.primaryLight,
                         onTap: () {
                           if (onTabSelect != null) onTabSelect!(1);
                         },
-                        child: _buildMetricCard(
-                          context,
-                          title: 'Total\nPatients',
-                          value: '$totalPatients',
-                          icon: Icons.people_outline_rounded,
-                          color: AppTheme.primary,
-                          bgColor: AppTheme.primaryLight,
-                        ),
                       ),
-                      InkWell(
+                      _buildMetricCard(
+                        context,
+                        title: 'Today\'s\nVisits',
+                        value: '${todayAppointments.length}',
+                        icon: Icons.today_outlined,
+                        color: AppTheme.secondary,
+                        bgColor: AppTheme.secondaryLight,
                         onTap: () {
                           if (onTabSelect != null) onTabSelect!(2);
                         },
-                        child: _buildMetricCard(
-                          context,
-                          title: 'Today\'s\nVisits',
-                          value: '${todayAppointments.length}',
-                          icon: Icons.today_outlined,
-                          color: AppTheme.secondary,
-                          bgColor: AppTheme.secondaryLight,
-                        ),
                       ),
-                      InkWell(
+                      _buildMetricCard(
+                        context,
+                        title: 'Online\nCalls',
+                        value: '${onlineConsultations.length}',
+                        icon: Icons.video_call_outlined,
+                        color: AppTheme.sleep,
+                        bgColor: const Color(0xFFEFF6FF),
                         onTap: () {
                           if (onTabSelect != null) onTabSelect!(2);
                         },
-                        child: _buildMetricCard(
-                          context,
-                          title: 'Online\nCalls',
-                          value: '${onlineConsultations.length}',
-                          icon: Icons.video_call_outlined,
-                          color: AppTheme.sleep,
-                          bgColor: const Color(0xFFF3E8FF),
-                        ),
                       ),
                     ],
                   ),
+                  const SizedBox(height: 24),
+
+                  // Today's Schedule Timeline UI
+                  _buildTimelineUI(context, todayAppointments, authService.currentUserName ?? 'Dr. Ramkumar'),
                   const SizedBox(height: 28),
 
                   // Quick Actions Section
@@ -148,7 +159,6 @@ class DoctorDashboardScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   _buildQuickActionsGrid(context),
-                  _buildTodayVirtualConsultations(context, todayAppointments, authService.currentUserName ?? 'Dr. Sarah Connor'),
                   const SizedBox(height: 28),
 
                   // Pending Requests Preview
@@ -163,7 +173,7 @@ class DoctorDashboardScreen extends StatelessWidget {
                       ),
                       if (requests.isNotEmpty)
                         const Text(
-                          'Swipe to check requests tab',
+                          'Swipe to requests tab',
                           style: TextStyle(fontSize: 11, color: AppTheme.textLight),
                         ),
                     ],
@@ -212,17 +222,7 @@ class DoctorDashboardScreen extends StatelessWidget {
                             },
                             child: Row(
                               children: [
-                                CircleAvatar(
-                                  radius: 20,
-                                  backgroundColor: AppTheme.secondaryLight,
-                                  child: Text(
-                                    req.patientName.substring(0, 1),
-                                    style: const TextStyle(
-                                      color: AppTheme.secondary,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
+                                 AvatarUtils.buildInitialsAvatar(name: req.patientName, radius: 20),
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: Column(
@@ -270,64 +270,282 @@ class DoctorDashboardScreen extends StatelessWidget {
     required IconData icon,
     required Color color,
     required Color bgColor,
+    required VoidCallback onTap,
   }) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
           ),
         ],
-        border: Border.all(color: AppTheme.border),
       ),
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: color, size: 16),
                 ),
-                child: Icon(icon, color: color, size: 18),
-              ),
-            ],
+                const SizedBox(height: 8),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          value,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.textLight,
+                            height: 1.1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTimelineUI(
+    BuildContext context,
+    List<Appointment> todayAppointments,
+    String doctorName,
+  ) {
+    final theme = Theme.of(context);
+    
+    // Sort appointments: 10:00 AM, 11:30 AM, 02:00 PM
+    final sortedAppts = List<Appointment>.from(todayAppointments);
+    sortedAppts.sort((a, b) {
+      return _parseTimeSlot(a.timeSlot).compareTo(_parseTimeSlot(b.timeSlot));
+    });
+
+    if (sortedAppts.isEmpty) {
+      return CustomCard(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          alignment: Alignment.center,
+          child: const Column(
             children: [
+              Icon(Icons.calendar_month_rounded, color: AppTheme.textLight, size: 40),
+              SizedBox(height: 12),
               Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 22,
+                'No visits scheduled today',
+                style: TextStyle(
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.textDark,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  color: AppTheme.textLight,
-                  height: 1.2,
-                ),
-              ),
             ],
           ),
-        ],
-      ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Today's Schedule",
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: AppTheme.textDark,
+          ),
+        ),
+        const SizedBox(height: 16),
+        ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: sortedAppts.length,
+          itemBuilder: (context, index) {
+            final appt = sortedAppts[index];
+            final isLast = index == sortedAppts.length - 1;
+            
+            // Format time display: "10:00 AM" -> "10 AM", "02:00 PM" -> "2 PM"
+            String timeDisplay = appt.timeSlot;
+            if (timeDisplay == "10:00 AM") timeDisplay = "10 AM";
+            if (timeDisplay == "11:30 AM") timeDisplay = "11:30 AM";
+            if (timeDisplay == "02:00 PM") timeDisplay = "2 PM";
+
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Time Label
+                  SizedBox(
+                    width: 72,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        timeDisplay,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textDark,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Timeline line & node
+                  Column(
+                    children: [
+                      Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: AppTheme.secondary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTheme.secondary.withValues(alpha: 0.3),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Container(
+                          width: 2,
+                          color: isLast ? Colors.transparent : AppTheme.border,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(width: 16),
+                  // Timeline Card
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.02),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            AvatarUtils.buildInitialsAvatar(name: appt.patientName, radius: 18),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    appt.patientName,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                      color: AppTheme.textDark,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    appt.mode,
+                                    style: const TextStyle(
+                                      color: AppTheme.textLight,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (appt.mode == 'Online')
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppTheme.secondary,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                onPressed: () {
+                                  final roomId = "${appt.doctorId}_${appt.patientId}_${appt.id}";
+                                  Navigator.pushNamed(context, '/video_call', arguments: {
+                                    'roomId': roomId,
+                                    'userName': doctorName,
+                                  });
+                                },
+                                child: const Text(
+                                  'Join',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
     );
+  }
+
+  int _parseTimeSlot(String slot) {
+    if (slot.contains("09:00")) return 900;
+    if (slot.contains("10:00")) return 1000;
+    if (slot.contains("10:30")) return 1030;
+    if (slot.contains("11:00")) return 1100;
+    if (slot.contains("11:30")) return 1130;
+    if (slot.contains("01:30")) return 1330;
+    if (slot.contains("02:00")) return 1400;
+    if (slot.contains("03:00")) return 1500;
+    if (slot.contains("04:30")) return 1630;
+    return 2400;
   }
 
   Widget _buildQuickActionsGrid(BuildContext context) {
@@ -345,7 +563,7 @@ class DoctorDashboardScreen extends StatelessWidget {
           title: 'Weekly Schedule',
           color: AppTheme.primary,
           onTap: () {
-            if (onTabSelect != null) onTabSelect!(2); // Switch to requests/schedule tab
+            if (onTabSelect != null) onTabSelect!(2); // Switch to schedule tab
           },
         ),
         _buildActionTile(
@@ -356,7 +574,7 @@ class DoctorDashboardScreen extends StatelessWidget {
           onTap: () {
             final authService = AuthService();
             final doctorId = authService.currentUserId ?? 'doc_1';
-            final doctorName = authService.currentUserName ?? 'Dr. Sarah Connor';
+            final doctorName = authService.currentUserName ?? 'Dr. Ramkumar';
             final roomId = "${doctorId}_pat_1_appt_1"; // Mock doctorId_patientId_appointmentId format
             Navigator.pushNamed(context, '/video_call', arguments: {
               'roomId': roomId,
@@ -411,10 +629,10 @@ class DoctorDashboardScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(10),
+              color: color.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: color, size: 22),
+            child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -518,106 +736,6 @@ class DoctorDashboardScreen extends StatelessWidget {
           },
         );
       },
-    );
-  }
-
-  Widget _buildTodayVirtualConsultations(
-    BuildContext context,
-    List<Appointment> todayAppointments,
-    String doctorName,
-  ) {
-    final theme = Theme.of(context);
-    final todayOnline = todayAppointments.where((appt) => appt.mode == 'Online' && appt.status == 'Upcoming').toList();
-
-    if (todayOnline.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Today's Virtual Consultations",
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 12),
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: todayOnline.length,
-          itemBuilder: (context, index) {
-            final appt = todayOnline[index];
-            final roomId = "${appt.doctorId}_${appt.patientId}_${appt.id}";
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: CustomCard(
-                borderSide: const BorderSide(color: AppTheme.secondaryLight, width: 1.5),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: AppTheme.primaryLight,
-                      child: Text(
-                        appt.patientName.substring(0, 1),
-                        style: const TextStyle(
-                          color: AppTheme.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            appt.patientName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: AppTheme.textDark,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Time: ${appt.timeSlot}',
-                            style: const TextStyle(
-                              color: AppTheme.textLight,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.secondary,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      onPressed: () {
-                        Navigator.pushNamed(context, '/video_call', arguments: {
-                          'roomId': roomId,
-                          'userName': doctorName,
-                        });
-                      },
-                      child: const Text(
-                        'Start Consultation',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ],
     );
   }
 }

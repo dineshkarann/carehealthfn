@@ -3,6 +3,7 @@ import '../../services/auth_service.dart';
 import '../../services/mock_data_service.dart';
 import '../../utils/theme.dart';
 import '../../widgets/custom_card.dart';
+import '../../utils/avatar_utils.dart';
 
 class PatientProfileScreen extends StatelessWidget {
   const PatientProfileScreen({super.key});
@@ -24,19 +25,13 @@ class PatientProfileScreen extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Patient Bio Card
               CustomCard(
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 36,
-                      backgroundImage: NetworkImage(patient.avatarUrl),
-                      backgroundColor: AppTheme.primaryLight,
-                      child: patient.avatarUrl.isEmpty
-                          ? const Icon(Icons.person, size: 36, color: AppTheme.primary)
-                          : null,
-                    ),
+                    AvatarUtils.buildInitialsAvatar(name: patient.name, radius: 36),
                     const SizedBox(width: 20),
                     Expanded(
                       child: Column(
@@ -75,17 +70,28 @@ class PatientProfileScreen extends StatelessWidget {
               const SizedBox(height: 24),
 
               // Smartwatch Device Section
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Connected Wearables',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              Text(
+                'Connected Device',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
                 ),
               ),
               const SizedBox(height: 12),
-              CustomCard(
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
                 child: Column(
                   children: [
                     Row(
@@ -94,12 +100,12 @@ class PatientProfileScreen extends StatelessWidget {
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: AppTheme.secondaryLight,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                           child: const Icon(
                             Icons.watch_rounded,
                             color: AppTheme.secondary,
-                            size: 28,
+                            size: 26,
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -108,7 +114,7 @@ class PatientProfileScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'HealthWatch Active Pro v2',
+                                'Samsung Galaxy Watch7',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -117,7 +123,7 @@ class PatientProfileScreen extends StatelessWidget {
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'MAC: 4A:8D:11:FE:09:44',
+                                'Vitals Monitor Mode',
                                 style: TextStyle(
                                   color: AppTheme.textLight,
                                   fontSize: 12,
@@ -127,16 +133,16 @@ class PatientProfileScreen extends StatelessWidget {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                             color: const Color(0xFFE2F8F0),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Text(
                             'Connected',
                             style: TextStyle(
                               color: AppTheme.secondary,
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -147,38 +153,62 @@ class PatientProfileScreen extends StatelessWidget {
                     const Divider(),
                     const SizedBox(height: 16),
                     _buildDeviceStatusRow(
-                      icon: Icons.battery_charging_full_rounded,
-                      title: 'Battery Level',
-                      value: '84%',
-                      color: AppTheme.secondary,
-                    ),
-                    const SizedBox(height: 12),
-                    _buildDeviceStatusRow(
                       icon: Icons.sync_rounded,
                       title: 'Last Synchronized',
                       value: 'Just now',
                       color: AppTheme.primary,
                     ),
-                    const SizedBox(height: 12),
-                    _buildDeviceStatusRow(
-                      icon: Icons.bluetooth_audio_rounded,
-                      title: 'Signal Strength (RSSI)',
-                      value: 'Excellent (-54 dBm)',
-                      color: Colors.blue,
-                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
 
-              // General Options
-              CustomCard(
-                padding: EdgeInsets.zero,
+              // Settings Section
+              Text(
+                'Settings Options',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
                 child: Column(
                   children: [
                     _buildMenuTile(
+                      icon: Icons.assignment_outlined,
+                      title: 'Medical History',
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Medical History'),
+                            content: const Text('Access your diagnoses, medications, and allergies. (Mocked preview)'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Close'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1),
+                    _buildMenuTile(
                       icon: Icons.notifications_none_rounded,
-                      title: 'Notification Settings',
+                      title: 'Notifications Settings',
                       onTap: () => _showNotificationDialog(context),
                     ),
                     const Divider(height: 1),
@@ -190,8 +220,28 @@ class PatientProfileScreen extends StatelessWidget {
                     const Divider(height: 1),
                     _buildMenuTile(
                       icon: Icons.help_outline_rounded,
-                      title: 'Help Center & Guides',
+                      title: 'Support & Help Center',
                       onTap: () => _showHelpDialog(context),
+                    ),
+                    const Divider(height: 1),
+                    _buildMenuTile(
+                      icon: Icons.info_outline_rounded,
+                      title: 'About App',
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('About CareHealthVD'),
+                            content: const Text('CareHealthVD Smartwatch Telehealth Platform\nVersion 1.0.0\nSecure real-time telemetry analytics for patient diagnostics.'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Close'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -206,6 +256,9 @@ class PatientProfileScreen extends StatelessWidget {
                     foregroundColor: Colors.red,
                     side: const BorderSide(color: Colors.red, width: 1.5),
                     padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   onPressed: () {
                     authService.logout();
@@ -404,7 +457,7 @@ class PatientProfileScreen extends StatelessWidget {
                   ),
                   SwitchListTile(
                     title: const Text('Location Services Sync', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                    subtitle: const Text('Required for accurate fitness step GPS tracking', style: TextStyle(fontSize: 11)),
+                    subtitle: const Text('Required for accurate fitness GPS tracking', style: TextStyle(fontSize: 11)),
                     value: locationSync,
                     onChanged: (val) {
                       setDialogState(() {
@@ -449,7 +502,7 @@ class PatientProfileScreen extends StatelessWidget {
                 SizedBox(height: 12),
                 Text('2. Reset Connection', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 SizedBox(height: 4),
-                Text('Go to Bluetooth settings, "Forget" the device, restart the app and tap "Sync" on home screen.', style: TextStyle(fontSize: 12, color: AppTheme.textLight)),
+                Text('Go to Bluetooth settings, "Forget" the device, restart the app and sync again.', style: TextStyle(fontSize: 12, color: AppTheme.textLight)),
                 SizedBox(height: 12),
                 Text('3. Enable Permissions', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 SizedBox(height: 4),

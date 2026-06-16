@@ -8,7 +8,9 @@ class Appointment {
   final DateTime date;
   final String timeSlot;
   final String mode; // 'Online' or 'Offline'
-  final String status; // 'Upcoming', 'Completed', 'Cancelled', 'Requested'
+  final String status; // 'pending', 'accepted', 'rejected', 'completed', 'cancelled'
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
   const Appointment({
     required this.id,
@@ -21,6 +23,8 @@ class Appointment {
     required this.timeSlot,
     required this.mode,
     required this.status,
+    required this.createdAt,
+    required this.updatedAt,
   });
 
   Appointment copyWith({
@@ -34,6 +38,8 @@ class Appointment {
     String? timeSlot,
     String? mode,
     String? status,
+    DateTime? createdAt,
+    DateTime? updatedAt,
   }) {
     return Appointment(
       id: id ?? this.id,
@@ -46,6 +52,8 @@ class Appointment {
       timeSlot: timeSlot ?? this.timeSlot,
       mode: mode ?? this.mode,
       status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
@@ -61,6 +69,8 @@ class Appointment {
       timeSlot: json['timeSlot'] as String,
       mode: json['mode'] as String,
       status: json['status'] as String,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
   }
 
@@ -76,6 +86,8 @@ class Appointment {
       'timeSlot': timeSlot,
       'mode': mode,
       'status': status,
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
     };
   }
 }

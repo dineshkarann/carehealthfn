@@ -3,6 +3,7 @@ import '../../services/auth_service.dart';
 import '../../services/mock_data_service.dart';
 import '../../utils/theme.dart';
 import '../../widgets/custom_card.dart';
+import '../../utils/avatar_utils.dart';
 
 class DoctorProfileScreen extends StatelessWidget {
   const DoctorProfileScreen({super.key});
@@ -24,16 +25,13 @@ class DoctorProfileScreen extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Doctor Bio Card
               CustomCard(
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 36,
-                      backgroundImage: NetworkImage(doctor.imageUrl),
-                      backgroundColor: AppTheme.secondaryLight,
-                    ),
+                    AvatarUtils.buildInitialsAvatar(name: doctor.name, radius: 36),
                     const SizedBox(width: 20),
                     Expanded(
                       child: Column(
@@ -73,17 +71,28 @@ class DoctorProfileScreen extends StatelessWidget {
               const SizedBox(height: 24),
 
               // Clinic & Consultancy Details
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Clinical Practice',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              Text(
+                'Clinical Practice',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
                 ),
               ),
               const SizedBox(height: 12),
-              CustomCard(
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
                 child: Column(
                   children: [
                     _buildPracticeStatusRow(
@@ -96,7 +105,7 @@ class DoctorProfileScreen extends StatelessWidget {
                     _buildPracticeStatusRow(
                       icon: Icons.monetization_on_rounded,
                       title: 'Consultation Fee',
-                      value: '\$${doctor.consultationFee.toStringAsFixed(2)}',
+                      value: '₹${doctor.consultationFee.toStringAsFixed(0)}',
                       color: AppTheme.secondary,
                     ),
                     const SizedBox(height: 12),
@@ -119,13 +128,11 @@ class DoctorProfileScreen extends StatelessWidget {
               const SizedBox(height: 24),
 
               // About Doctor
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Professional Bio',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              Text(
+                'Professional Bio',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
                 ),
               ),
               const SizedBox(height: 12),
@@ -149,6 +156,9 @@ class DoctorProfileScreen extends StatelessWidget {
                     foregroundColor: Colors.red,
                     side: const BorderSide(color: Colors.red, width: 1.5),
                     padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   onPressed: () {
                     authService.logout();

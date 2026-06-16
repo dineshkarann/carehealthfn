@@ -4,6 +4,7 @@ import '../../services/auth_service.dart';
 import '../../services/mock_data_service.dart';
 import '../../utils/theme.dart';
 import '../../widgets/custom_card.dart';
+import '../../utils/avatar_utils.dart';
 import 'patient_health_details_screen.dart';
 
 class DoctorPatientsScreen extends StatelessWidget {
@@ -91,14 +92,7 @@ class DoctorPatientsScreen extends StatelessWidget {
       child: Row(
         children: [
           // Patient Avatar
-          CircleAvatar(
-            radius: 28,
-            backgroundImage: NetworkImage(patient.avatarUrl),
-            backgroundColor: AppTheme.primaryLight,
-            child: patient.avatarUrl.isEmpty
-                ? const Icon(Icons.person, color: AppTheme.primary)
-                : null,
-          ),
+          AvatarUtils.buildInitialsAvatar(name: patient.name, radius: 28),
           const SizedBox(width: 16),
           // Patient Info
           Expanded(

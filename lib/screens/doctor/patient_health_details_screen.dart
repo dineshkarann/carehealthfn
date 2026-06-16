@@ -3,6 +3,7 @@ import '../../models/patient.dart';
 import '../../services/mock_data_service.dart';
 import '../../utils/theme.dart';
 import '../../widgets/custom_card.dart';
+import '../../utils/avatar_utils.dart';
 import '../../widgets/custom_chart.dart';
 
 class PatientHealthDetailsScreen extends StatefulWidget {
@@ -47,7 +48,7 @@ class _PatientHealthDetailsScreenState extends State<PatientHealthDetailsScreen>
                   child: CircularProgressIndicator(
                     value: percent,
                     strokeWidth: 10,
-                    backgroundColor: AppTheme.steps.withOpacity(0.1),
+                    backgroundColor: AppTheme.steps.withValues(alpha: 0.1),
                     valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.steps),
                     strokeCap: StrokeCap.round,
                   ),
@@ -108,7 +109,7 @@ class _PatientHealthDetailsScreenState extends State<PatientHealthDetailsScreen>
                   child: CircularProgressIndicator(
                     value: percent,
                     strokeWidth: 10,
-                    backgroundColor: AppTheme.sleep.withOpacity(0.1),
+                    backgroundColor: AppTheme.sleep.withValues(alpha: 0.1),
                     valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.sleep),
                     strokeCap: StrokeCap.round,
                   ),
@@ -190,14 +191,11 @@ class _PatientHealthDetailsScreenState extends State<PatientHealthDetailsScreen>
             children: [
               // Patient Demographics Brief Card
               CustomCard(
+                borderRadius: BorderRadius.circular(20),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 24,
-                      backgroundImage: NetworkImage(_patient.avatarUrl),
-                      backgroundColor: AppTheme.secondaryLight,
-                    ),
-                    const SizedBox(width: 14),
+                    AvatarUtils.buildInitialsAvatar(name: _patient.name, radius: 28),
+                    const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,18 +203,45 @@ class _PatientHealthDetailsScreenState extends State<PatientHealthDetailsScreen>
                           Text(
                             _patient.name,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: AppTheme.textDark,
+                              letterSpacing: -0.3,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Smartwatch Device: Synchronized • ${_patient.gender}, ${_patient.age} yrs',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppTheme.textLight,
-                            ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.primaryLight,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  '${_patient.gender}, ${_patient.age} yrs',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.textLight,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Icon(Icons.watch_rounded, size: 14, color: AppTheme.secondary),
+                              const SizedBox(width: 4),
+                              const Expanded(
+                                child: Text(
+                                  'Samsung Galaxy Watch7',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppTheme.textLight,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -233,7 +258,13 @@ class _PatientHealthDetailsScreenState extends State<PatientHealthDetailsScreen>
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.border),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: Row(
                   children: [
@@ -376,37 +407,43 @@ class _PatientHealthDetailsScreenState extends State<PatientHealthDetailsScreen>
     required Widget chart,
   }) {
     return CustomCard(
+      borderRadius: BorderRadius.circular(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
+                      color: color.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(icon, color: color, size: 20),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textDark,
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textDark,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.08),
+                  color: color.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
